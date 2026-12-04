@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "planner-verifica",
+      "runtimeExecutable": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/start.ps1", "-NoBrowser", "-Port", "8799", "-DataDir", "data-verifica"],
+      "port": 8799
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Dati locali (database, backup, log)
+data/
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.log
+data-verifica/
