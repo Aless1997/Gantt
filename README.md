@@ -7,7 +7,38 @@ Stato attuale: **Fasi 0-3 completate** (progetti, WBS, calendari, dipendenze, mo
 percorso critico, vincoli, pianificazione a ritroso, baseline, Gantt interattivo, risorse, carico e
 livellamento assistito). Dettagli e fasi successive in [PLAN.md](PLAN.md).
 
-## Requisiti
+## Versione portabile (consigliata per usare l'app su altri PC)
+
+`dist\Planner-portabile.zip` contiene la cartella `Planner` con `Planner.exe` e tutto il necessario (Python,
+librerie, interfaccia già compilata): **sul PC di destinazione non va installato nulla**. Requisiti: Windows
+10/11 a 64 bit. Funziona senza Internet.
+
+1. Copiare lo zip sul PC ed estrarlo in una cartella scrivibile (Documenti, Desktop, chiavetta; non
+   `C:\Programmi`).
+2. Doppio clic su `Planner.exe`: si apre una finestra (lasciarla aperta) e poi il browser. Chiudere la finestra
+   per spegnere l'app.
+3. I dati sono in `Planner\data\` accanto all'exe: copiando la cartella `Planner` (con l'app chiusa) si spostano
+   programma e dati insieme.
+
+Al primo avvio Windows SmartScreen può avvisare che il programma non è firmato: «Ulteriori informazioni» →
+«Esegui comunque».
+
+Per portare nella versione portabile i dati esistenti: con entrambe le app chiuse fare un backup
+(`.\scriptsackup.ps1`) e poi, nella cartella di Planner, `Planner.exe restore <file di backup>`.
+
+Comandi della versione portabile (da un prompt aperto nella cartella `Planner`): `Planner.exe backup`,
+`Planner.exe restore FILE`, `Planner.exe list-backups`, `Planner.exe --port 8790` (se la porta 8765 è occupata).
+
+**Ricreare lo zip** dopo un aggiornamento del codice (sul PC di sviluppo):
+
+```powershell
+.\scriptsuild-portable.ps1
+```
+
+Lo script compila l'interfaccia, crea l'eseguibile con PyInstaller, lo avvia in prova su una cartella dati
+temporanea e solo se risponde produce lo zip.
+
+## Requisiti (installazione di sviluppo)
 
 - Windows 10/11 (testato su Windows 10 Pro)
 - Python 3.11 o superiore
@@ -160,6 +191,11 @@ Documenti tecnici: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SCHEDULIN
 - **Baseline**: pulsante a forma di livelli accanto al selettore «Baseline» per salvare/sovrascrivere/eliminare;
   scegliendo una baseline compaiono le barre grigie sotto quelle correnti, lo slittamento della consegna in testata
   e le colonne «Inizio/Fine baseline», «Var. inizio/fine».
+- **Esportazione**: pulsanti **PDF** ed **Excel** nella barra del Gantt. PDF: pagine orizzontali A4/A3 con tabella e
+  diagramma (tutta la durata nella larghezza del foglio, righe su più pagine). Excel: foglio «Gantt» con tabella e barre
+  colorate nelle celle (una colonna per giorno/settimana/mese, pronto per la stampa) e foglio «Dati» filtrabile.
+  Opzioni: percorso critico, confronto con la baseline selezionata, solo righe visibili (filtri e livelli compressi).
+  Il file finisce nella cartella Download.
 - **Risorse**: sezione «Risorse e capacità» (anagrafica, carico per giorno/settimana/mese, livellamento).
   Assegnazione dalla scheda «Risorse» dei dettagli attività o con doppio clic sulla colonna «Risorse».
   L'icona rossa con le persone nella colonna indicatori segnala una risorsa sovraccarica.

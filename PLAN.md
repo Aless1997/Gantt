@@ -126,6 +126,39 @@ Difetti trovati e corretti in verifica:
 - Le date dell'assegnazione coincidono con quelle dell'attività (nessuna assegnazione parziale nel tempo).
 - Colonna «Risorse» del Gantt in sola lettura (modifica dal dialogo).
 
+## Distribuzione portabile ✅ (fuori roadmap, su richiesta)
+
+Requisito: usare l'app su qualsiasi PC Windows senza installare Python o Node.js.
+
+| Attività | Stato | Verifica |
+|---|---|---|
+| Eseguibile `Planner.exe` (PyInstaller, modalità cartella) con interfaccia, migrazioni e Python inclusi | ✅ | zip di 20,6 MB |
+| Dati in `data\` accanto all'exe (cartella spostabile con i dati) | ✅ | verificato |
+| Avvio: rileva istanza già attiva, apre il browser quando il server è pronto, messaggi d'errore leggibili | ✅ | `test_launcher.py` |
+| Comandi backup/ripristino nell'exe | ✅ | backup verificato dall'exe |
+| Script di build con prova automatica dell'exe prima dello zip | ✅ | build eseguita |
+
+Verifica su copia estratta fuori dal progetto, con PATH ridotto a Windows (senza Python e Node): avvio,
+migrazioni, interfaccia (Progetti e Gantt senza errori in console), creazione progetto e attività con date
+calcolate, persistenza dopo riavvio, backup.
+
+Limiti: solo Windows 10/11 a 64 bit; eseguibile non firmato (avviso SmartScreen al primo avvio); non provato su
+un secondo PC fisico.
+
+## Esportazione Gantt PDF ed Excel ✅ (anticipata dalla Fase 6, su richiesta)
+
+| Attività | Stato | Verifica |
+|---|---|---|
+| PDF A4/A3 orizzontale: tabella + diagramma vettoriale, intestazioni ripetute, legenda, numeri di pagina | ✅ | test (paginazione 3 pagine A4 / 2 A3) + controllo visivo dei PDF generati |
+| Excel: foglio «Gantt» con barre nelle celle (giorno/settimana/mese), riquadri bloccati, stampa orizzontale; foglio «Dati» con tabella filtrabile e date vere | ✅ | test sulle celle (colori, festivi, avanzamento, milestone) + griglia ricostruita e confrontata con il piano |
+| Opzioni: percorso critico, baseline, solo righe visibili | ✅ | test |
+| Incluso nella versione portabile | ✅ | esportazioni provate dall'exe senza Python |
+
+Difetti trovati e corretti in verifica: parte completata calcolata sul tempo di calendario invece che lavorativo;
+ultimo giorno di un'attività al 100% non colorato come completato; voce «Oggi» in legenda anche fuori periodo.
+Limiti: nel PDF i collegamenti tra attività su pagine diverse non sono disegnati; l'Excel rappresenta il tempo a
+celle intere (giorno/settimana/mese) e la baseline come bordo inferiore della cella.
+
 ## Fase 4 — Materiali e acquisti ⬜ (prossima)
 Anagrafica materiali (UM, decimali), fabbisogni per progetto/attività/ordine, giacenze-impegni-arrivi
 (transazioni di magazzino), ordini di acquisto con consegne parziali, lead time, data ultima utile d'ordine,
@@ -153,3 +186,5 @@ Valutazione import/export MS Project XML (nessuna compatibilità `.mpp` dichiara
 | 02/12/2026 | 0-1 | pytest 62/62 ✅ · vitest 13/13 ✅ · tsc ✅ · build ✅ · verifica manuale nel browser ✅ (DB di verifica separato, poi rimosso) |
 | 02/12/2026 | 2 | pytest 94/94 ✅ · vitest 15/15 ✅ · tsc ✅ · build ✅ · verifica manuale nel browser ✅ · migrazione 0002 applicata al DB reale (1 progetto, 5 attività: integrità OK, valori CPM calcolati) |
 | 03/12/2026 | 3 | pytest 105/105 ✅ · vitest 18/18 ✅ · tsc ✅ · build ✅ · verifica manuale nel browser ✅ · DB reale: backup `planner_20261203_185527.db`, migrazione 0003 applicata (integrità OK) |
+| 05/12/2026 | Portabile | pytest 107/107 ✅ · build portabile ✅ · exe provato in ambiente senza Python/Node ✅ |
+| 05/12/2026 | Esportazioni | pytest 111/111 ✅ · vitest 18/18 ✅ · build ✅ · PDF/Excel verificati visivamente e dall'exe portabile ✅ |

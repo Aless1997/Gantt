@@ -1,0 +1,25 @@
+PLANNER - VERSIONE PORTABILE
+============================
+
+Avvio: doppio clic su Planner.exe. Si apre una finestra (lasciarla aperta) e, quando
+l'app e' pronta, il browser su http://127.0.0.1:8765
+Spegnimento: chiudere la finestra di Planner.
+
+Non serve installare nulla (Windows 10/11 a 64 bit). Funziona senza Internet.
+
+DATI
+I dati sono nella cartella "data" accanto a Planner.exe (database, backup, log).
+Per spostare l'app con i dati su un altro PC copiare l'intera cartella Planner,
+con l'app chiusa. Non aprire la stessa cartella da due PC contemporaneamente.
+
+La cartella deve stare in un percorso scrivibile (es. Documenti, Desktop, chiavetta),
+non in "C:\Programmi".
+
+COMANDI (da una finestra di comando nella cartella di Planner)
+  Planner.exe backup                 backup verificato in data\backups
+  Planner.exe restore FILE.db        ripristino da backup (con l'app chiusa)
+  Planner.exe list-backups           elenco dei backup
+  Planner.exe --port 8790            usa un'altra porta se la 8765 e' occupata
+
+Al primo avvio Windows SmartScreen puo' mostrare "PC protetto da Windows": il programma
+non e' firmato digitalmente. Scegliere "Ulteriori informazioni" > "Esegui comunque".

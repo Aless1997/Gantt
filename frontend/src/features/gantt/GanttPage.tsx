@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import {
   AlertTriangle, ArrowLeft, ChevronsDownUp, ChevronsUpDown, ClipboardPaste, Columns3, Copy, CopyPlus, Diamond,
   IndentDecrease, IndentIncrease, Link2, Pencil, Plus, Search, Trash2, Unlink, CalendarClock, Info, Route, Layers,
+  FileText, FileSpreadsheet,
 } from "lucide-react";
 import { api } from "../../api/client";
 import { useBaselineComparison, useBaselines, useNonWorking, useSchedule, useScheduleMutation } from "../../api/hooks";
@@ -24,6 +25,7 @@ import { TaskDialog } from "./TaskDialog";
 import { LinkDialog } from "./LinkDialog";
 import { TimeScale, ZOOMS, timelineRange, type Zoom } from "./timeScale";
 import { BaselineDialog } from "./BaselineDialog";
+import { ExportDialog, type ExportFormat } from "./ExportDialog";
 
 export function GanttPage() {
   const params = useParams();
@@ -62,6 +64,7 @@ export function GanttPage() {
   const [showWarnings, setShowWarnings] = useState(false);
   const [editProject, setEditProject] = useState(false);
   const [showBaselines, setShowBaselines] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [view, setView] = useState({ w: 800, h: 500 });
 
@@ -361,7 +364,7 @@ export function GanttPage() {
     const onKey = (e: KeyboardEvent) => {
       const tgt = e.target as HTMLElement;
       if (tgt.closest("input,textarea,select,.modal")) return;
-      if (dialogTask !== null || dialogLink !== null || confirmDelete || editProject || showBaselines) return;
+      if (dialogTask !== null || dialogLink !== null || confirmDelete || editProject || showBaselines || exportFormat) return;
       const ctrl = e.ctrlKey || e.metaKey;
       if (e.key === "Insert") {
         e.preventDefault();
@@ -591,6 +594,14 @@ export function GanttPage() {
           </select>
           <button className="icon-btn" title="Gestisci baseline (salva, sovrascrivi, elimina)" onClick={() => setShowBaselines(true)}>
             <Layers size={16} />
+          </button>
+        </div>
+        <div className="tb-group">
+          <button className="btn btn-sm" title="Esporta il Gantt in PDF (pronto per la stampa)" disabled={!tasks.length} onClick={() => setExportFormat("pdf")}>
+            <FileText size={14} /> PDF
+          </button>
+          <button className="btn btn-sm" title="Esporta il Gantt in Excel, già formattato" disabled={!tasks.length} onClick={() => setExportFormat("xlsx")}>
+            <FileSpreadsheet size={14} /> Excel
           </button>
         </div>
         <div className="tb-group">
@@ -847,6 +858,17 @@ export function GanttPage() {
         />
       )}
       {editProject && <ProjectForm project={p} onClose={() => setEditProject(false)} />}
+      {exportFormat && (
+        <ExportDialog
+          projectId={projectId}
+          format={exportFormat}
+          visibleTaskIds={rows.map((r) => r.task.id)}
+          totalTasks={tasks.length}
+          baseline={blNumber}
+          showCritical={prefs.showCritical}
+          onClose={() => setExportFormat(null)}
+        />
+      )}
       {showBaselines && (
         <BaselineDialog
           projectId={projectId}

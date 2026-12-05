@@ -11,6 +11,15 @@ Browser (React SPA)  ──HTTP JSON /api──►  FastAPI (uvicorn, 127.0.0.1)
 Un solo processo locale: in produzione FastAPI serve anche il frontend compilato (`frontend/dist`).
 Nessun servizio esterno, nessuna telemetria, nessuna autenticazione (applicazione mono-utente su localhost).
 
+### Distribuzione
+
+- **Sviluppo**: Python + Node installati, `scripts\start.ps1` o `Avvia Planner.bat`.
+- **Portabile**: `scriptsuild-portable.ps1` crea con PyInstaller (modalità cartella, meno falsi positivi degli
+  antivirus rispetto al file unico) `dist\Planner\Planner.exe` con interprete Python, librerie, migrazioni
+  Alembic e frontend compilato. Punto di ingresso `backend/app/launcher.py`. Nell'eseguibile i file del
+  programma sono letti dalla cartella del pacchetto (`sys._MEIPASS`), i dati scritti in `data\` accanto
+  all'exe (`app/config.py`). Lo script verifica l'exe avviandolo prima di creare lo zip.
+
 ## Livelli backend
 
 | Livello | Cartella | Responsabilità |

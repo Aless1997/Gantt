@@ -14,7 +14,10 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-BACKEND_DIR = Path(__file__).resolve().parents[1]
+from .config import BUNDLE_DIR
+
+# Cartella con alembic.ini e alembic/ (nel pacchetto portabile sono copiati nella cartella del pacchetto)
+BACKEND_DIR = BUNDLE_DIR
 
 
 class MigrationError(RuntimeError):

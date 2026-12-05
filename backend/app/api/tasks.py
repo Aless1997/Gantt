@@ -110,8 +110,17 @@ def indent_many(project_id: int, data: TaskIds, session: Session = Depends(get_s
 @router.post("/projects/{project_id}/tasks/outdent", response_model=ScheduleOut, summary="Riduci rientro (più attività)")
 def outdent_many(project_id: int, data: TaskIds, session: Session = Depends(get_session)):
     p = get_project(session, project_id)
+    moved = 0
     for tid in reversed(data.task_ids):
-        svc.outdent_task(session, p, svc.get_task(session, tid))
+        t = svc.get_task(session, tid)
+        if t.project_id != p.id:
+            raise DomainError("Le attività devono appartenere al progetto")
+        if t.parent_id is None:
+            continue  # già al primo livello: si salta, le altre vengono comunque spostate
+        svc.outdent_task(session, p, t)
+        moved += 1
+    if moved == 0:
+        raise DomainError("Le attività selezionate sono già al primo livello")
     return _finish(session, p)
 
 

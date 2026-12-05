@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
 from . import __version__
-from .api import baselines, calendars, projects, resources, system, tasks
+from .api import baselines, calendars, exports, projects, resources, system, tasks
 from .config import get_settings
 from .db import dispose_engine, init_engine, session_scope
 from .errors import DomainError
@@ -125,6 +125,16 @@ def create_app(database_url: str | None = None, serve_frontend: bool = True, con
     app.include_router(calendars.router)
     app.include_router(baselines.router)
     app.include_router(resources.router)
+    app.include_router(exports.router)
+
+    @app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+    async def api_not_found(path: str):
+        # Senza questa rotta una POST verso un indirizzo API inesistente cadrebbe sulla pagina dell'app (405).
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Funzione non disponibile su questo server. Se Planner è stato aggiornato, "
+                               "chiudere la finestra di Planner e riavviarlo."},
+        )
 
     if serve_frontend:
         _mount_frontend(app, get_settings().frontend_dist)

@@ -380,3 +380,20 @@ def test_link_chain(client, project):
     s = client.post(f"/api/projects/{pid}/dependencies/chain", json={"task_ids": ids}).json()
     assert len(s["dependencies"]) == 2
     assert task_by_id(s, ids[2])["start"] == "2026-12-10T08:00:00"
+
+
+def test_outdent_many_skips_top_level(client, project):
+    pid = project["id"]
+    a, _ = add_task(client, pid, "A")
+    b, _ = add_task(client, pid, "B", parent_id=a)
+    c, _ = add_task(client, pid, "C")
+    s = client.post(f"/api/projects/{pid}/tasks/outdent", json={"task_ids": [a, b, c]}).json()
+    assert task_by_id(s, b)["parent_id"] is None
+    r = client.post(f"/api/projects/{pid}/tasks/outdent", json={"task_ids": [a, c]})
+    assert r.status_code == 400 and "primo livello" in r.json()["detail"]
+
+
+def test_unknown_api_route_gives_clear_message(client):
+    for method in ("get", "post", "patch"):
+        r = getattr(client, method)("/api/funzione-inesistente", **({} if method == "get" else {"json": {}}))
+        assert r.status_code == 404 and "riavviarlo" in r.json()["detail"]

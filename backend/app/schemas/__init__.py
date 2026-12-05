@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
@@ -602,6 +602,16 @@ class LevelingEpisode(BaseModel):
 class LevelingApply(BaseModel):
     task_id: int
     start: datetime
+
+
+class ExportRequest(BaseModel):
+    format: Literal["pdf", "xlsx"]
+    scale: Literal["auto", "day", "week", "month"] = "auto"  # solo Excel: una colonna per periodo
+    paper: Literal["A4", "A3"] = "A4"  # solo PDF
+    critical: bool = True
+    links: bool = True  # solo PDF
+    baseline: int | None = Field(default=None, ge=0, le=10)
+    task_ids: list[int] | None = Field(default=None, max_length=20000)  # righe visibili (filtri/compressione)
 
 
 ScheduleOut.model_rebuild()
